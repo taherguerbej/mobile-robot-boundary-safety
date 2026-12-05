@@ -1,0 +1,14 @@
+slam_toolbox:
+  ros__parameters:
+    use_sim_time: true
+    mode: localization
+    map_file_name: maps/new_map.yaml
+    map_frame: map
+    map_start_pose:
+      x: 3.5
+      y: 1.5
+      z: 0.0
+      yaw: 0.0
+    odom_frame: skid_drive/odom
+    base_frame: skid_drive
+    scan_topic: /skid_drive/scan

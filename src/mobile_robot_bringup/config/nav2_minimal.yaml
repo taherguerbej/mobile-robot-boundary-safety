@@ -1,0 +1,158 @@
+# ======================
+
+
+
+
+amcl:
+  ros__parameters:
+    use_sim_time: true
+    global_frame_id: map
+    odom_frame_id: skid_drive/odom
+    base_frame_id: skid_drive
+    scan_topic: /skid_drive/scan
+    min_particles: 200
+    max_particles: 1000
+
+
+# MAP SERVER
+# ======================
+map_server:
+  ros__parameters:
+    use_sim_time: true
+    yaml_filename: "maps/new_map.yaml"
+
+# ======================
+# PLANNER SERVER
+# ======================
+planner_server:
+  ros__parameters:
+    use_sim_time: true
+    planner_plugins: ["GridBased"]
+
+    GridBased:
+      plugin: "nav2_navfn_planner/NavfnPlanner"
+      tolerance: 0.5
+      allow_unknown: true
+
+# ======================
+# CONTROLLER SERVER (FIXED)
+# ======================
+controller_server:
+  ros__parameters:
+    use_sim_time: true
+    odom_frame: skid_drive/odom
+    robot_base_frame: skid_drive
+
+    controller_frequency: 10.0
+
+    controller_plugins: ["FollowPath"]
+
+    FollowPath:
+      plugin: "dwb_core::DWBLocalPlanner"
+
+      # REQUIRED — THIS IS WHAT YOU WERE MISSING
+      critics:
+        - RotateToGoal
+        - Oscillation
+        - BaseObstacle
+        - PathAlign
+        - GoalAlign
+        - PathDist
+        - GoalDist
+
+      BaseObstacle.scale: 0.02
+      PathAlign.scale: 32.0
+      GoalAlign.scale: 24.0
+      PathDist.scale: 32.0
+      GoalDist.scale: 24.0
+
+      # Robot limits (safe defaults)
+      min_vel_x: 0.0
+      max_vel_x: 0.4
+      max_vel_theta: 1.0
+      acc_lim_x: 1.0
+      acc_lim_theta: 2.0
+
+# ======================
+# LOCAL COSTMAP
+# ======================
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: true
+      global_frame: skid_drive/odom
+      robot_base_frame: skid_drive
+      rolling_window: true
+      width: 3
+      height: 3
+      resolution: 0.05
+      plugins: ["obstacle_layer", "inflation_layer"]
+
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        observation_sources: scan
+        scan:
+          topic: /skid_drive/scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        inflation_radius: 0.5
+
+# ======================
+# GLOBAL COSTMAP
+# ======================
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      use_sim_time: true
+      global_frame: map
+      robot_base_frame: skid_drive
+      resolution: 0.05
+      plugins: ["static_layer", "inflation_layer"]
+
+      static_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+        map_subscribe_transient_local: true
+
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        inflation_radius: 0.7
+      track_unknown_space: true
+
+
+# ======================
+# BT NAVIGATOR
+# ======================
+bt_navigator:
+  ros__parameters:
+    use_sim_time: true
+    global_frame: map
+    robot_base_frame: skid_drive
+
+
+behavior_server:
+  ros__parameters:
+    use_sim_time: true
+    global_frame: map
+    robot_base_frame: skid_drive
+    odom_frame: skid_drive/odom
+
+
+# ======================
+# LIFECYCLE MANAGER
+# ======================
+lifecycle_manager:
+  ros__parameters:
+    use_sim_time: true
+    autostart: true
+    node_names:
+      - map_server
+      - amcl
+      - planner_server
+      - controller_server
+      - behavior_server
+      - bt_navigator
+

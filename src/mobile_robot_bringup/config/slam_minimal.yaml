@@ -1,0 +1,14 @@
+slam_toolbox:
+  ros__parameters:
+    use_sim_time: true
+    mode: mapping
+    map_frame: map
+    odom_frame: skid_drive/odom
+    base_frame: skid_drive
+    scan_topic: /skid_drive/scan
+
+
+
+#ros2 launch slam_toolbox online_async_launch.py \
+#  slam_params_file:=src/mobile_robot_bringup/config/slam_minimal.yaml \
+  #use_sim_time:=true

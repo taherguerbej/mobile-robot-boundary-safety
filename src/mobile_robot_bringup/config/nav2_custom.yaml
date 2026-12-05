@@ -1,0 +1,150 @@
+# ========================
+# Map Server
+# ========================
+map_server:
+  ros__parameters:
+    use_sim_time: true
+    yaml_filename: "maps/slam_map.yaml"
+
+# ========================
+# AMCL
+# ========================
+amcl:
+  ros__parameters:
+    use_sim_time: true
+
+    base_frame_id: skid_drive
+    odom_frame_id: skid_drive/odom
+    global_frame_id: map
+
+    scan_topic: /skid_drive/scan
+
+    min_particles: 200
+    max_particles: 1000
+
+    update_min_d: 0.2
+    update_min_a: 0.2
+
+    resample_interval: 1
+    transform_tolerance: 0.5
+
+# ========================
+# Controller Server
+# ========================
+controller_server:
+  ros__parameters:
+    use_sim_time: true
+    controller_frequency: 10.0
+
+    controller_plugins: ["FollowPath"]
+
+    FollowPath:
+      plugin: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
+      base_frame_id: skid_drive
+      desired_linear_vel: 0.25
+      max_angular_vel: 1.0
+      lookahead_dist: 0.6
+
+# ========================
+# Planner Server
+# ========================
+planner_server:
+  ros__parameters:
+    use_sim_time: true
+    planner_plugins: ["GridBased"]
+
+    GridBased:
+      plugin: "nav2_navfn_planner/NavfnPlanner"
+      tolerance: 0.5
+      use_astar: false
+      allow_unknown: true
+
+# ========================
+# BT Navigator
+# ========================
+bt_navigator:
+  ros__parameters:
+    use_sim_time: true
+    global_frame: map
+    robot_base_frame: skid_drive
+    default_bt_xml_filename: "navigate_w_replanning_and_recovery.xml"
+
+# ========================
+# Local Costmap
+# ========================
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: true
+
+      global_frame: skid_drive/odom
+      robot_base_frame: skid_drive
+      rolling_window: true
+
+      width: 3.0
+      height: 3           # MUST be integer
+      resolution: 0.05
+
+      robot_radius: 0.25
+
+      plugins: ["obstacle_layer", "inflation_layer"]
+
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        observation_sources: scan
+        scan:
+          topic: /skid_drive/scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        inflation_radius: 0.5
+
+# ========================
+# Global Costmap
+# ========================
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      use_sim_time: true
+
+      global_frame: map
+      robot_base_frame: skid_drive
+      resolution: 0.05
+
+      track_unknown_space: true
+      robot_radius: 0.25
+
+      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+
+      static_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        observation_sources: scan
+        scan:
+          topic: /skid_drive/scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        inflation_radius: 0.6
+
+# ========================
+# Lifecycle Manager
+# ========================
+lifecycle_manager:
+  ros__parameters:
+    use_sim_time: true
+    autostart: true
+    node_names:
+      - map_server
+      - amcl
+      - planner_server
+      - controller_server
+      - bt_navigator

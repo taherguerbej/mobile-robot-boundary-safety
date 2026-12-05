@@ -1,0 +1,170 @@
+# =================================================
+# PLANNER SERVER
+# =================================================
+planner_server:
+  ros__parameters:
+    use_sim_time: true
+    expected_planner_frequency: 5.0
+    planner_plugins: ["GridBased"]
+
+    GridBased:
+      plugin: "nav2_navfn_planner/NavfnPlanner"
+      tolerance: 0.5
+      allow_unknown: true
+
+
+# =================================================
+# CONTROLLER SERVER (DWB)
+# =================================================
+controller_server:
+  ros__parameters:
+    use_sim_time: true
+    controller_frequency: 20.0
+    min_x_velocity_threshold: 0.001
+    min_theta_velocity_threshold: 0.001
+    failure_tolerance: 0.3
+
+    controller_plugins: ["FollowPath"]
+
+    FollowPath:
+      plugin: "dwb_core::DWBLocalPlanner"
+
+      # --- Robot limits ---
+      min_vel_x: 0.0
+      max_vel_x: 0.26
+      min_vel_theta: -1.0
+      max_vel_theta: 1.0
+
+      acc_lim_x: 2.5
+      acc_lim_theta: 3.2
+
+      # --- Sampling ---
+      vx_samples: 20
+      vtheta_samples: 20
+      sim_time: 1.7
+
+      # --- Goal tolerances ---
+      xy_goal_tolerance: 0.25
+      yaw_goal_tolerance: 0.25
+
+      # --- Critics (MANDATORY) ---
+      critics:
+        - RotateToGoal
+        - Oscillation
+        - BaseObstacle
+        - GoalAlign
+        - PathAlign
+        - PathDist
+        - GoalDist
+
+      BaseObstacle.scale: 0.02
+      PathAlign.scale: 32.0
+      GoalAlign.scale: 24.0
+      PathDist.scale: 32.0
+      GoalDist.scale: 24.0
+
+
+# =================================================
+# LOCAL COSTMAP
+# =================================================
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: true
+
+      global_frame: skid_drive/odom
+      robot_base_frame: skid_drive
+
+      rolling_window: true
+      width: 3.0
+      height: 3.0
+      resolution: 0.05
+      robot_radius: 0.25
+
+      update_frequency: 10.0
+      publish_frequency: 5.0
+      always_send_full_costmap: true
+
+      plugins: ["obstacle_layer", "inflation_layer"]
+
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        observation_sources: scan
+
+        scan:
+          topic: /skid_drive/scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+          obstacle_max_range: 3.0
+          obstacle_min_range: 0.05
+          raytrace_max_range: 3.5
+          raytrace_min_range: 0.05
+
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        inflation_radius: 0.5
+
+
+# =================================================
+# GLOBAL COSTMAP
+# =================================================
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      use_sim_time: true
+
+      global_frame: map
+      robot_base_frame: skid_drive
+
+      resolution: 0.05
+      robot_radius: 0.25
+
+      update_frequency: 5.0
+      publish_frequency: 2.0
+      always_send_full_costmap: true
+      track_unknown_space: true
+
+      plugins: ["obstacle_layer", "inflation_layer"]
+
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        observation_sources: scan
+
+        scan:
+          topic: /skid_drive/scan
+          data_type: LaserScan
+          marking: true
+          clearing: true
+          obstacle_max_range: 3.0
+          obstacle_min_range: 0.05
+          raytrace_max_range: 3.5
+          raytrace_min_range: 0.05
+
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        inflation_radius: 0.7
+
+
+# =================================================
+# BT NAVIGATOR
+# =================================================
+bt_navigator:
+  ros__parameters:
+    use_sim_time: true
+    global_frame: map
+    robot_base_frame: skid_drive
+    default_bt_xml_filename: "navigate_w_replanning_and_recovery.xml"
+
+
+# =================================================
+# LIFECYCLE MANAGER
+# =================================================
+lifecycle_manager:
+  ros__parameters:
+    use_sim_time: true
+    autostart: true
+    node_names:
+      - planner_server
+      - controller_server
+      - bt_navigator

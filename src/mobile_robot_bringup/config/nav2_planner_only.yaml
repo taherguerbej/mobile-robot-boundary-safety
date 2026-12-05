@@ -1,0 +1,21 @@
+map_server:
+  ros__parameters:
+    use_sim_time: true
+    yaml_filename: maps/slam_map.yaml
+
+planner_server:
+  ros__parameters:
+    use_sim_time: true
+    planner_plugins: ["GridBased"]
+    GridBased:
+      plugin: "nav2_navfn_planner/NavfnPlanner"
+      tolerance: 0.5
+      allow_unknown: true
+
+lifecycle_manager:
+  ros__parameters:
+    use_sim_time: true
+    autostart: true
+    node_names:
+      - map_server
+      - planner_server

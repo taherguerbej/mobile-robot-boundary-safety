@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<robot name="skid_drive">
+
+  <!-- ========================= -->
+  <!-- ROOT FRAME -->
+  <!-- ========================= -->
+  <link name="base_footprint"/>
+
+  <!-- ========================= -->
+  <!-- BASE LINK -->
+  <!-- ========================= -->
+  <link name="base_link">
+    <inertial>
+      <mass value="15"/>
+      <origin xyz="0 0 0"/>
+      <inertia
+        ixx="0.15" ixy="0" ixz="0"
+        iyy="0.30" iyz="0"
+        izz="0.40"/>
+    </inertial>
+
+    <visual>
+      <geometry>
+        <box size="0.5 0.4 0.2"/>
+      </geometry>
+    </visual>
+  </link>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 0.05" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ========================= -->
+  <!-- WHEELS -->
+  <!-- ========================= -->
+  <link name="left_wheel_link"/>
+  <link name="right_wheel_link"/>
+
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <origin xyz="0 0.25 0.05"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <origin xyz="0 -0.25 0.05"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- ========================= -->
+  <!-- LIDAR FRAME -->
+  <!-- ========================= -->
+  <link name="base_scan"/>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_scan"/>
+    <origin xyz="0.25 0 0.2"/>
+  </joint>
+
+</robot>

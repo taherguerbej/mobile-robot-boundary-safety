@@ -7,6 +7,12 @@ PFR project (SIGMA Clermont), by Mohamed Taher Guerbej and Mohamed Ali Jomaa Gho
 - Project report: [`docs/PFR_Report.pdf`](docs/PFR_Report.pdf)
 - SLAM annex: [`docs/SLAM_Annex.pdf`](docs/SLAM_Annex.pdf)
 
+## Demo video
+
+[![Demo video: SLAM mapping, boundary recording, patrol and hole detection](docs/pfr_demo_thumbnail.jpg)](docs/PFR_demo.mp4)
+
+Screen recording (5 min 42 s): mapping with SLAM, recording the boundary, patrolling, and the safety supervisor stopping the robot at each hole. Click the image to open the video; if your browser does not play it, use **Download raw file**.
+
 ## How it works
 
 **Detection is separate from actuation.** The patrol node is the only node that publishes velocity commands (`/skid_drive/cmd_vel`). The hole detector never drives the robot. It publishes a Boolean on `/patrol/enable`, and the patrol node stops as soon as that signal is false.
